@@ -1,0 +1,12 @@
+# Local working files
+STATE.md
+.sessions/
+.project-map/
+.DS_Store
+__pycache__/
+
+# Never commit recordings or generated audio/transcripts
+*.wav
+*.m4a
+*.mp3
+out/
