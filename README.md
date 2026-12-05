@@ -17,8 +17,9 @@ otherwise. Smaller Macs run the same stack with smaller models, and
 2. **Memory is the budget, not money.** Local has no quota and no bill. What runs out is
    unified memory, and it's shared with everything else you have open.
 3. **On a Mac, reading the prompt is the slow part.** Models read prompts at roughly
-   200-400 tokens/s and write at 20-60. A short system prompt matters more than which model
-   you pick: the same coding task took 55 s in one agent harness and 592 s in another.
+   200-1,300 tokens/s and write at 9-45. A short system prompt matters as much as which
+   model you pick: the same coding task on the same model took 55 s in one agent harness and
+   285 s in another.
 4. **Private stays on the machine.** Call recordings, voice notes, anything personal:
    transcription, speaker diarization and speech all run locally. This is where local
    earns its keep.

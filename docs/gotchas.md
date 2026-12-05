@@ -23,8 +23,16 @@ Everything that bit me, roughly in order of how much time it cost.
 ## Speed
 
 - **The system prompt decides agent speed.** Reading the prompt is the slow part on a Mac,
-  and agents re-read it every turn. 55 s with pi vs 592 s with a stock opencode config, same
-  task ([coding](coding-and-batch.md)).
+  and agents re-read it every turn. 55 s with pi vs 285 s with opencode, same task and same
+  model ([coding](coding-and-batch.md)).
+- **A runtime update can make a model 3-5x slower.** LM Studio's llama.cpp runtime 2.86.0
+  took Inkling 2 Mini from 17 tok/s to 3-6. It's also the first runtime that runs Qwen4, and
+  LM Studio runs one llama.cpp runtime at a time. Re-measure after an update; older runtimes
+  stay installed (`lms runtime ls`, `lms runtime select`).
+- **Don't benchmark while something else is using the GPU.** A speaker-diarization job in
+  the background made a model read prompts at 10 tok/s instead of 200. It went idle between
+  stages, so a quick check said the GPU was free. Watch
+  `ioreg -r -d 1 -c IOAccelerator | grep "Device Utilization"` for a full minute first.
 - **MCP tools are prompt too.** My connected MCP servers added about 18k tokens to every
   Claude Code prompt. On a local model, connect only the ones the job needs.
 - **Parallel slots don't multiply speed.** Four slots gave 1.2-1.5x, not 4x.
@@ -32,8 +40,10 @@ Everything that bit me, roughly in order of how much time it cost.
 
 ## Thinking models
 
-- `enable_thinking: false` returned an empty string and still generated 512 tokens. Use
-  `reasoning_effort: "none"`.
+- `enable_thinking: false` returned an empty string and still generated 512 tokens, and
+  through LM Studio it made no difference on any of eight models. Use
+  `reasoning_effort: "none"`, and check `reasoning_content` once: three of the eight think
+  anyway ([models](models.md#turning-thinking-off)).
 - With thinking on, some models leave `content` empty and put everything in
   `reasoning_content`. Read both.
 
@@ -44,6 +54,13 @@ Everything that bit me, roughly in order of how much time it cost.
 - **`lms load <ambiguous name>` opens an interactive picker** and hangs forever in a script.
   Use the exact key and `-y`.
 - **`lms get <name>` can succeed without downloading anything.** Check `lms ls`.
+- **A model one folder too deep is invisible.** LM Studio reads `models/<publisher>/<repo>/`.
+  A split download that kept the repo's own `UD-Q2_0/` subfolder never appeared in `lms ls`
+  until the files moved up a level.
+- **Model keys aren't predictable.** Qwen4 from lmstudio-community is `qwen4-35b-a3b`; the
+  Qwen3 models from the same uploader are `qwen/...`. Copy the key from `lms ls`.
+- **Loading the same model twice costs its memory twice.** `lms load` with a different
+  context or slot count makes a second copy. Load once, and point every tool at that key.
 - **Structured output is enforced locally, not always remotely.** If your code can fall back
   to a hosted API, put the JSON schema in the prompt too.
 - **It reports no tool-calling support for some models that call tools fine**
@@ -73,3 +90,13 @@ Everything that bit me, roughly in order of how much time it cost.
 - **Duplicates pile up.** Downloading the same model as GGUF and MLX, or at two
   quantisations, took me to 928 GB. After removing duplicates it was 608 GB.
 - **Keep 100 GB free.** Time Machine needs room for local snapshots and fails quietly.
+- **Deleting a model doesn't free the space straight away.** Time Machine's local snapshots
+  still hold the files until macOS expires them, usually within a day.
+- **Big downloads stall without an error.** `hf download` sat at 14 GB of 36 for 25 minutes.
+  `curl` resumes and gives up on a stalled connection, so a loop around it finishes:
+  ```bash
+  until curl -L --fail -C - --speed-limit 100000 --speed-time 120 -o model.gguf.part \
+      "https://huggingface.co/<repo>/resolve/main/<file>.gguf"; do sleep 10; done
+  shasum -a 256 model.gguf.part   # compare with the SHA-256 on the file's Hugging Face page
+  mv model.gguf.part model.gguf
+  ```

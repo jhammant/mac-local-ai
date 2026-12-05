@@ -42,17 +42,31 @@ local-llm agent --dir ~/code/myrepo "Fix the de-dupe in csvtool.py so tests/test
 local-llm agent --dir ~/code/myrepo --dry-run "..."     # show model, harness and branch only
 ```
 
-**The harness matters more than the model.** Same task (fix a function so five tests pass),
-every run passed, wall clock including model load:
+**Which model.** Same task (fix a function so five tests pass), same harness (pi), every
+run passed and left the test file alone. Wall clock including model load, 4 Dec 2026:
+
+| Model | Size | Time |
+|---|---|---|
+| **Qwen4 35B-A3B** | 37 GB | **41 s** |
+| Gemma 4 26B-A4B | 18 GB | 73 s |
+| Qwen3.5 35B-A3B | 22 GB | 95 s |
+| gpt-oss-120b | 63 GB | 97 s |
+| Qwen3.6 35B-A3B abliterated (MLX 8-bit) | 37 GB | 139 s |
+| Qwen3.8 27B | 16 GB | 142 s |
+| Qwen3.8 27B abliterated (Q8) | 30 GB | 185 s |
+
+**The harness matters as much as the model.** Same task, 23 Nov 2026, every run passed:
 
 | Harness | Model | Time |
 |---|---|---|
 | **pi** | **Inkling 2 Mini** (18 GB) | **55 s** |
 | pi | Qwen3.8 27B (16 GB) | 149 s |
-| pi | Qwen3.5 35B-A3B (22 GB) | 216 s |
 | opencode | Inkling 2 Mini | 285 s |
 | opencode, Claude config stripped | Qwen3.8 27B | 460 s |
 | opencode, stock config | Qwen3.8 27B | 592 s |
+
+(Inkling was on LM Studio's llama.cpp runtime 2.80.1 then. On 2.86.0 the same run took
+575 s: see [models](models.md).)
 
 Each turn of an agent loop re-reads the whole system prompt, and on a Mac reading is the
 slow part. pi's system prompt is about 1k tokens. opencode's is about 10k, plus whatever it
@@ -87,17 +101,17 @@ npm i -g @musistudio/claude-code-router
     "name": "lmstudio",
     "api_base_url": "http://localhost:1234/v1/chat/completions",
     "api_key": "lm-studio",
-    "models": ["thinkingmachines/inkling-2-mini", "qwen/qwen3.8-27b"]
+    "models": ["qwen4-35b-a3b", "qwen/qwen3.8-27b"]
   }],
   "Router": {
-    "default": "lmstudio,thinkingmachines/inkling-2-mini",
-    "background": "lmstudio,thinkingmachines/inkling-2-mini",
+    "default": "lmstudio,qwen4-35b-a3b",
+    "background": "lmstudio,qwen4-35b-a3b",
     "longContextThreshold": 55000
   }
 }
 ```
 
-Then `ccr start` and `ccr code`. Three things make it usable:
+Then `ccr start` and `ccr code`. Four things make it usable:
 
 1. **Raise Claude Code's timeouts.** A big local model can take minutes to read a cold
    context before it writes a byte. Claude Code's idle watchdog gives up first and retries,
@@ -108,6 +122,9 @@ Then `ccr start` and `ccr code`. Three things make it usable:
 2. **Cut the MCP servers.** Every connected MCP server's tool definitions go into every
    prompt: mine cost about 18k tokens before I'd typed anything. Start with
    `ccr code --strict-mcp-config --mcp-config minimal.json` listing only what you need.
-3. **Tell it it's local.** Instructions written for a quota-limited hosted model (check your
+3. **Reuse the copy that's already loaded.** `lms load` with a different context or slot count
+   loads a second copy of the same model, and pays its memory again. Load once at a context
+   that suits everything (64k here) and point every tool at that key.
+4. **Tell it it's local.** Instructions written for a quota-limited hosted model (check your
    quota, delegate to save tokens) make no sense on a free local one. I add
    `--append-system-prompt` saying so.

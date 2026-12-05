@@ -54,7 +54,7 @@ echo
 bold "What fits (4-bit weights, with working room for context)"
 awk -v b="$budget_gb" 'BEGIN {
   n = split("4|8|16|24|36|64|80", sz, "|")
-  split("4B-class models (classify, tag, extract)|8B-class, e.g. a small vision model for OCR|one 27B dense or 26-35B MoE model (16-18 GB): the sweet spot|a 35B MoE (22 GB) with long context, or a 27B plus a small one alongside|36 GB MoE models, or two mid-size models at once|gpt-oss-120b class (63 GB)|78 GB models: possible, but they take the whole machine", what, "|")
+  split("4B-class models (classify, tag, extract)|8B-class, e.g. a small vision model for OCR|one 26-27B model (16-18 GB), e.g. Gemma 4 26B-A4B or Qwen3.8 27B: the sweet spot|a 35B MoE (22 GB) with long context, or a 27B plus a small one alongside|Qwen4 35B-A3B (37 GB), the best local coder here, or two mid-size models at once|gpt-oss-120b class (63 GB)|78 GB models: possible, but they take the whole machine", what, "|")
   for (i = 1; i <= n; i++) {
     mark = (b + 0 >= sz[i] + 0) ? "yes" : " - "
     printf "  [%s] >= %2d GB budget: %s\n", mark, sz[i], what[i]
