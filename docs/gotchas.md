@@ -41,8 +41,8 @@ Everything that bit me, roughly in order of how much time it cost.
 ## Thinking models
 
 - `enable_thinking: false` returned an empty string and still generated 512 tokens, and
-  through LM Studio it made no difference on any of eight models. Use
-  `reasoning_effort: "none"`, and check `reasoning_content` once: three of the eight think
+  through LM Studio it made no difference on any of nine models. Use
+  `reasoning_effort: "none"`, and check `reasoning_content` once: three of the nine think
   anyway ([models](models.md#turning-thinking-off)).
 - With thinking on, some models leave `content` empty and put everything in
   `reasoning_content`. Read both.

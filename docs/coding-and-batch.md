@@ -49,6 +49,7 @@ run passed and left the test file alone. Wall clock including model load, 4 Dec 
 |---|---|---|
 | **Qwen4 35B-A3B** | 37 GB | **41 s** |
 | Gemma 4 26B-A4B | 18 GB | 73 s |
+| Qwen3.8 Flash-Next (2-bit) | 71 GB | 75 s |
 | Qwen3.5 35B-A3B | 22 GB | 95 s |
 | gpt-oss-120b | 63 GB | 97 s |
 | Qwen3.6 35B-A3B abliterated (MLX 8-bit) | 37 GB | 139 s |

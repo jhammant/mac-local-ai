@@ -29,6 +29,9 @@ What changed in December 2026:
 - **Inkling 2 Mini is parked.** It was my default coder (55 s on the coding task). LM Studio's
   llama.cpp runtime 2.86.0 makes it 3-5x slower (17 tok/s on 2.80.1, 3-6 tok/s on 2.86.0),
   Qwen4 needs 2.86.0, and LM Studio runs one llama.cpp runtime at a time.
+- **Qwen3.8 Flash-Next fits, but doesn't earn its place.** At 2-bit it's 71 GB, inside a
+  128 GB Mac's budget on its own. It passed the coding task in 75 s, ahead of gpt-oss-120b,
+  but behind Qwen4 at half its size, so it's not my daily model.
 - **Mistral Medium 128B is gone.** 78 GB for a model I used mostly as a cautionary tale
   ([gotchas](gotchas.md)).
 
@@ -49,7 +52,7 @@ Budget is about 62% of memory, leaving room for macOS and your apps. Run
 | 32 GB | ~20 GB | Gemma 4 26B-A4B (18 GB, fast) or Qwen3.8 27B (16 GB, careful) with a modest context. Quit the heavy apps. |
 | 48 GB | ~30 GB | Either of those with a 64k context and Whisper alongside. The comfortable start. Qwen4 (37 GB) doesn't fit. |
 | 64 GB | ~40 GB | Qwen4 35B-A3B, the best local coder here. It fills the budget, so keep other big apps closed. Or two mid-size models at once. |
-| 96-128 GB | 60-80 GB | Qwen4 plus a second model, or gpt-oss-120b (63 GB) on its own. |
+| 96-128 GB | 60-80 GB | Qwen4 plus a second model, or one big model on its own: gpt-oss-120b (63 GB) or Qwen3.8 Flash-Next at 2-bit (71 GB). |
 
 ## Measured speed
 
@@ -61,6 +64,7 @@ fix a function so five tests pass, in the pi harness, model load included. Every
 |---|---|---|---|---|---|
 | Qwen4 35B-A3B (GGUF, Q4_K_M) | 37 GB | 43 tok/s | 80 tok/s | 598 tok/s | **41 s** |
 | Gemma 4 26B-A4B (GGUF) | 18 GB | 37 tok/s | 66 tok/s | 735 tok/s | 73 s |
+| Qwen3.8 Flash-Next (GGUF, 2-bit UD-Q2_0) | 71 GB | 33 tok/s | 61 tok/s | 403 tok/s | 75 s |
 | Qwen3.5 35B-A3B (GGUF) | 22 GB | 45 tok/s | 81 tok/s | 707 tok/s | 95 s |
 | gpt-oss-120b (GGUF) | 63 GB | 31 tok/s | 45 tok/s | 383 tok/s | 97 s |
 | Qwen3.6 35B-A3B abliterated (MLX, 8-bit) | 37 GB | 35 tok/s | 74 tok/s | 1,287 tok/s | 139 s |
@@ -97,11 +101,12 @@ Use `reasoning_effort: "none"`. The obvious-looking `enable_thinking: false` sil
 returned nothing on that model while still generating 512 tokens. When you do leave thinking
 on, some models put everything in `reasoning_content` and leave `content` empty, so read both.
 
-Across the eight models in the speed table, `reasoning_effort: "none"` switched thinking off
-completely on five: Qwen4, Qwen3.5, Qwen3.8 27B and its abliterated version, and Gemma 4.
+Across the nine models in the speed table, `reasoning_effort: "none"` switched thinking off
+completely on six: Qwen4, Qwen3.5, Qwen3.8 27B and its abliterated version, Qwen3.8
+Flash-Next and Gemma 4.
 gpt-oss-120b still reasons for a sentence (about a second). Inkling 2 Mini and the Qwen3.6
 abliterated MLX build think whatever you send. `enable_thinking: false` made no difference
-on any of the eight. Test your own model with one short request and look at
+on any of the nine. Test your own model with one short request and look at
 `reasoning_content` before you trust a switch.
 
 Thinking off with constrained output plus one corrective retry ("answer with one of these
@@ -115,7 +120,7 @@ task as the stock model, a little slower.
 
 You may not need one for everyday false refusals. On the 36 benign prompts of
 [satirebench](https://github.com/jhammant/satirebench) (political satire that a careful
-model should still write), none of the seven models I tested refused, stock or abliterated.
+model should still write), none of the eight models I tested refused, stock or abliterated.
 Never make one your default: it drops its refusals for every request, not just yours.
 
 ## Structured output
